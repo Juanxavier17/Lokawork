@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lokawork - Personal Task Manager</title>
+  <link rel="icon" type="image/png" href="assets/lokalogo.png">
+  <link rel="stylesheet" href="style.css?v=10">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet">
+</head>
+
+<body>
+  <!-- Overlay Backdrop untuk Mobile -->
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <div class="dashboard-wrapper">
+    <!-- Sidebar Navigasi -->
+    <aside class="app-sidebar" id="appSidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-brand">
+          <img src="assets/lokalogo.png" alt="Lokawork Logo" class="sidebar-brand-logo">
+          <span class="sidebar-brand-badge">Workspace</span>
+        </div>
+      </div>
+
+      <div class="sidebar-content">
+        <div class="sidebar-section-title">MENU</div>
+        <nav class="sidebar-nav">
+          <button type="button" class="sidebar-nav-btn active" data-view="all-tasks" id="navAllTasks">
+            <svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect width="7" height="7" x="3" y="3" rx="1.5"></rect>
+              <rect width="7" height="7" x="14" y="3" rx="1.5"></rect>
+              <rect width="7" height="7" x="14" y="14" rx="1.5"></rect>
+              <rect width="7" height="7" x="3" y="14" rx="1.5"></rect>
+            </svg>
+            <span class="nav-text">Semua Tugas</span>
+            <span class="nav-badge" id="navBadgeAll">0</span>
+          </button>
+
+          <button type="button" class="sidebar-nav-btn" data-view="calendar-view" id="navCalendarView">
+            <svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect width="18" height="18" x="3" y="4" rx="2.5"></rect>
+              <path d="M16 2v4"></path>
+              <path d="M8 2v4"></path>
+              <path d="M3 10h18"></path>
+              <path d="M8 14h.01"></path>
+              <path d="M12 14h.01"></path>
+              <path d="M16 14h.01"></path>
+              <path d="M8 18h.01"></path>
+              <path d="M12 18h.01"></path>
+              <path d="M16 18h.01"></path>
+            </svg>
+            <span class="nav-text">Kalender</span>
+          </button>
+
+          <button type="button" class="sidebar-nav-btn" data-view="archive-view" id="navArchiveView">
+            <svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect width="20" height="5" x="2" y="3" rx="1.5"></rect>
+              <path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"></path>
+              <path d="M10 12h4"></path>
+            </svg>
+            <span class="nav-text">Arsip</span>
+            <span class="nav-badge" id="navBadgeArchive">0</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="sidebar-footer">
+        <!-- Switcher Tema Segmented Pill -->
+        <div class="theme-segmented-switch" id="themeSegmentedSwitch">
+          <button type="button" class="theme-seg-btn" id="themeSegLight" data-theme-target="light" title="Beralih ke Tema Terang">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2"></path>
+              <path d="M12 20v2"></path>
+              <path d="m4.93 4.93 1.41 1.41"></path>
+              <path d="m17.66 17.66 1.41 1.41"></path>
+              <path d="M2 12h2"></path>
+              <path d="M20 12h2"></path>
+              <path d="m6.34 17.66-1.41 1.41"></path>
+              <path d="m19.07 4.93-1.41 1.41"></path>
+            </svg>
+            <span>Terang</span>
+          </button>
+          <button type="button" class="theme-seg-btn" id="themeSegDark" data-theme-target="dark" title="Beralih ke Tema Gelap">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+              <path d="M19 3v4"></path>
+              <path d="M21 5h-4"></path>
+            </svg>
+            <span>Gelap</span>
+          </button>
+        </div>
+
+        <button type="button" class="sidebar-user-card" id="sidebarUserCard" title="Ubah Nama Profil">
+          <div class="sidebar-user-avatar" id="sidebarUserAvatar">
+            <span>J</span>
+          </div>
+          <div class="sidebar-user-details">
+            <span class="sidebar-user-name" id="sidebarUserName">Joe</span>
+            <span class="sidebar-user-meta" id="sidebarUserMeta">Mode Lokal</span>
+          </div>
+          <svg class="sidebar-user-edit-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"></path>
+            <path d="m15 5 4 4"></path>
+          </svg>
+        </button>
+
+        <div class="sidebar-auth-actions">
+          <button type="button" class="sidebar-auth-btn sidebar-login-btn" id="sidebarLoginBtn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path>
+              <polyline points="10 17 15 12 10 7"></polyline>
+              <line x1="15" x2="3" y1="12" y2="12"></line>
+            </svg>
+            <span>Masuk &amp; Sync Akun</span>
+          </button>
+          <button type="button" class="sidebar-auth-btn sidebar-logout-btn" id="sidebarLogoutBtn" style="display: none;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+              <polyline points="16 17 21 12 16 7"></polyline>
+              <line x1="21" x2="9" y1="12" y2="12"></line>
+            </svg>
+            <span>Keluar Akun</span>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Area Konten Utama -->
+    <main class="dashboard-main">
+      <div class="app-container">
+        <!-- Topbar Aplikasi (Sapaan Modern & Kontrol Cepat) -->
+        <header class="app-topbar">
+          <div class="topbar-left">
+            <button type="button" class="sidebar-toggle-btn" id="sidebarToggleBtn" aria-label="Buka Menu Sidebar" title="Buka Menu">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect width="18" height="18" x="3" y="3" rx="2.5"></rect>
+                <path d="M9 3v18"></path>
+                <path d="m14 9 3 3-3 3"></path>
+              </svg>
+            </button>
+            <div class="topbar-greeting-wrap">
+              <h1 class="topbar-greeting" id="topbarGreeting">Selamat Pagi, Joe</h1>
+              <p class="topbar-subtext" id="topbarSubtext">Kelola aktivitas dan fokus pada prioritas terbaikmu hari ini.</p>
+            </div>
+          </div>
+          <div class="topbar-right">
+            <button type="button" class="sync-status-pill" id="syncStatusPill" title="Status Sinkronisasi Akun">
+              <span class="sync-dot"></span>
+              <span id="syncStatusText">Mode Lokal</span>
+            </button>
+            <div class="date-badge" id="currentDateBadge">
+              <!-- Diisi via JavaScript -->
+            </div>
+            <button type="button" id="themeToggleButton" class="theme-toggle-btn" aria-label="Ganti Tema (Gelap/Terang)"
+              title="Ganti Tema">
+              <svg class="theme-icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="4"></circle>
+                <path d="M12 2v2"></path>
+                <path d="M12 20v2"></path>
+                <path d="m4.93 4.93 1.41 1.41"></path>
+                <path d="m17.66 17.66 1.41 1.41"></path>
+                <path d="M2 12h2"></path>
+                <path d="M20 12h2"></path>
+                <path d="m6.34 17.66-1.41 1.41"></path>
+                <path d="m19.07 4.93-1.41 1.41"></path>
+              </svg>
+              <svg class="theme-icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+                <path d="M19 3v4"></path>
+                <path d="M21 5h-4"></path>
+              </svg>
+            </button>
+          </div>
+        </header>
+
+        <!-- Workspace Bento Overview + Split Grid -->
+        <div class="workspace-layout" id="workspaceLayout" data-view-mode="all-tasks">
+          <!-- Baris Atas: Bento Ringkasan & Fokus Utama -->
+          <section class="workspace-bento-top" aria-label="Ringkasan Produktivitas">
+            <!-- Kartu Bento 1: Progres & Ringkasan Metrik -->
+            <div class="side-widget side-widget-metrics">
+              <div class="side-widget-header">
+                <div class="side-widget-title-wrap">
+                  <span class="side-widget-icon">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M22 12h-4l-3 9L9 3l-3 9H2"></path>
+                    </svg>
+                  </span>
+                  <h3 class="side-widget-title">Progres Tugas</h3>
+                </div>
+                <span class="side-metric-pct" id="progressPercentage">0%</span>
+              </div>
+
+              <div class="side-progress-track">
+                <div class="side-progress-fill" id="progressFill" style="width: 0%;"></div>
+              </div>
+
+              <div class="side-stats-grid">
+                <div class="side-stat-box">
+                  <span class="side-stat-label">Total</span>
+                  <span class="side-stat-val" id="totalTasksCount">0</span>
+                </div>
+                <div class="side-stat-box stat-box-todo">
+                  <span class="side-stat-label">Belum</span>
+                  <span class="side-stat-val val-todo" id="todoTasksCount">0</span>
+                </div>
+                <div class="side-stat-box stat-box-progress">
+                  <span class="side-stat-label">Proses</span>
+                  <span class="side-stat-val val-progress" id="inProgressTasksCount">0</span>
+                </div>
+                <div class="side-stat-box stat-box-done">
+                  <span class="side-stat-label">Selesai</span>
+                  <span class="side-stat-val val-done" id="doneTasksCount">0</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Kartu Bento 2: Fokus Prioritas Hari Ini -->
+            <div class="side-widget side-widget-focus">
+              <div class="side-widget-header">
+                <div class="side-widget-title-wrap">
+                  <span class="side-widget-icon focus-icon">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <circle cx="12" cy="12" r="10"></circle>
+                      <circle cx="12" cy="12" r="6"></circle>
+                      <circle cx="12" cy="12" r="2"></circle>
+                    </svg>
+                  </span>
+                  <h3 class="side-widget-title">Fokus Utama</h3>
+                </div>
+                <span class="side-widget-badge" id="focusPriorityPill">Tinggi</span>
+              </div>
+
+              <div class="side-focus-content" id="sideFocusContent">
+                <!-- Dirender dinamis oleh JavaScript -->
+              </div>
+            </div>
+          </section>
+
+          <!-- Kolom Utama: Manajemen Tugas -->
+          <div class="workspace-main-col">
+            <section class="card list-section">
+              <div class="list-header">
+                <div class="filter-tabs" role="tablist" aria-label="Filter Status Tugas">
+                  <button type="button" class="filter-tab active" data-filter="all" role="tab" aria-selected="true">
+                    Semua <span class="tab-badge" id="filterBadgeAll">0</span>
+                  </button>
+                  <button type="button" class="filter-tab" data-filter="To Do" role="tab" aria-selected="false">
+                    Belum Selesai <span class="tab-badge" id="filterBadgeTodo">0</span>
+                  </button>
+                  <button type="button" class="filter-tab" data-filter="In Progress" role="tab" aria-selected="false">
+                    Dalam Proses <span class="tab-badge" id="filterBadgeProgress">0</span>
+                  </button>
+                  <button type="button" class="filter-tab" data-filter="Done" role="tab" aria-selected="false">
+                    Selesai <span class="tab-badge" id="filterBadgeDone">0</span>
+                  </button>
+                </div>
+
+                <div class="list-header-actions">
+                  <div class="view-mode-switch" id="viewModeSwitch" role="group" aria-label="Mode Tampilan">
+                    <button type="button" class="view-mode-btn active" data-layout="list" title="Tampilan Daftar">
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="8" y1="6" x2="21" y2="6"></line>
+                        <line x1="8" y1="12" x2="21" y2="12"></line>
+                        <line x1="8" y1="18" x2="21" y2="18"></line>
+                        <line x1="3" y1="6" x2="3.01" y2="6"></line>
+                        <line x1="3" y1="12" x2="3.01" y2="12"></line>
+                        <line x1="3" y1="18" x2="3.01" y2="18"></line>
+                      </svg>
+                      <span>Daftar</span>
+                    </button>
+                    <button type="button" class="view-mode-btn" data-layout="board" title="Tampilan Papan">
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect width="5" height="16" x="3" y="4" rx="1"></rect>
+                        <rect width="5" height="10" x="9.5" y="4" rx="1"></rect>
+                        <rect width="5" height="13" x="16" y="4" rx="1"></rect>
+                      </svg>
+                      <span>Papan</span>
+                    </button>
+                  </div>
+                  <button type="button" class="btn-archive-completed" id="archiveCompletedBtn" style="display: none;" title="Pindahkan semua tugas Selesai ke Arsip">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <rect width="20" height="5" x="2" y="3" rx="1.5"></rect>
+                      <path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"></path>
+                      <path d="M10 12h4"></path>
+                    </svg>
+                    <span>Arsipkan Selesai</span>
+                  </button>
+                  <div class="search-box">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <circle cx="11" cy="11" r="8"></circle>
+                      <path d="m21 21-4.35-4.35"></path>
+                    </svg>
+                    <input type="text" id="searchInput" class="search-input" placeholder="Cari tugas..." autocomplete="off">
+                  </div>
+                </div>
+              </div>
+
+              <!-- Header Khusus Mode Arsip -->
+              <div class="archive-banner" id="archiveBanner" style="display: none;">
+                <div class="archive-banner-info">
+                  <div class="archive-banner-icon">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <rect width="20" height="5" x="2" y="3" rx="1.5"></rect>
+                      <path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"></path>
+                      <path d="M10 12h4"></path>
+                    </svg>
+                  </div>
+                  <div class="archive-banner-text">
+                    <h3 class="archive-banner-title">Gudang Arsip Tugas</h3>
+                    <p class="archive-banner-desc">Tugas yang diarsipkan disembunyikan dari ruang kerja utama. Kamu dapat memulihkan atau menghapusnya kapan saja.</p>
+                  </div>
+                </div>
+                <button type="button" class="btn-restore-all" id="restoreAllArchiveBtn" style="display: none;" title="Kembalikan semua arsip ke daftar aktif">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+                    <path d="M3 3v5h5"></path>
+                  </svg>
+                  <span>Pulihkan Semua</span>
+                </button>
+              </div>
+
+              <!-- Quick Add Strip -->
+              <button type="button" class="quick-add-strip" id="openAddTaskModalButton" title="Tambah Tugas Baru">
+                <div class="quick-add-left">
+                  <span class="quick-add-icon">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M12 5v14"></path>
+                      <path d="M5 12h14"></path>
+                    </svg>
+                  </span>
+                  <span class="quick-add-placeholder">Tambah tugas baru ke workspace...</span>
+                </div>
+                <div class="quick-add-badge">
+                  <span>+ Buat Tugas</span>
+                </div>
+              </button>
+
+              <!-- Wadah Daftar Task -->
+              <ul id="taskList" class="task-list" aria-label="Daftar Tugas">
+                <!-- Item tugas diisi secara dinamis oleh JavaScript -->
+              </ul>
+
+              <!-- Kontrol Paginasi Daftar Tugas -->
+              <nav id="paginationContainer" class="pagination-bar" aria-label="Navigasi Halaman Tugas" style="display: none;"></nav>
+
+              <!-- Tampilan Papan Kanban (Drag & Drop) -->
+              <div id="kanbanBoard" class="kanban-board" style="display: none;" aria-label="Papan Tugas Kanban"></div>
+
+              <!-- Tampilan Jika Kosong -->
+              <div id="emptyState" class="empty-state">
+                <div class="empty-icon">
+                  <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="22 12 16 12 14 15 10 15 8 12 2 12"></polyline>
+                    <path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"></path>
+                  </svg>
+                </div>
+                <h3 class="empty-title">Tidak ada tugas</h3>
+                <p class="empty-description" id="emptyStateDescription">
+                  Belum ada tugas di kategori ini. Tambahkan tugas baru dengan mengklik tombol di bawah!
+                </p>
+                <button type="button" class="btn btn-primary btn-empty-add" id="emptyAddTaskButton">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 5v14"></path>
+                    <path d="M5 12h14"></path>
+                  </svg>
+                  <span>Tambah Tugas Baru</span>
+                </button>
+              </div>
+            </section>
+          </div>
+
+          <!-- Kolom Samping: Kalender Mini & Panduan Prioritas -->
+          <aside class="workspace-side-panel" aria-label="Kalender Mini dan Referensi">
+            <!-- Widget 3: Mini Kalender Bulan Ini -->
+            <div class="side-widget side-widget-calendar">
+              <div class="side-widget-header">
+                <div class="side-widget-title-wrap">
+                  <span class="side-widget-icon">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <rect width="18" height="18" x="3" y="4" rx="2"></rect>
+                      <line x1="16" y1="2" x2="16" y2="6"></line>
+                      <line x1="8" y1="2" x2="8" y2="6"></line>
+                      <line x1="3" y1="10" x2="21" y2="10"></line>
+                    </svg>
+                  </span>
+                  <h3 class="side-widget-title" id="miniCalTitle">November 2026</h3>
+                </div>
+                <button type="button" class="mini-cal-expand-btn" id="miniCalExpandBtn" title="Buka Kalender Penuh">
+                  <span>Buka</span>
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M5 12h14"></path>
+                    <path d="m12 5 7 7-7 7"></path>
+                  </svg>
+                </button>
+              </div>
+
+              <div class="mini-cal-weekdays">
+                <span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span><span>Min</span>
+              </div>
+              <div class="mini-cal-grid" id="miniCalGrid">
+                <!-- Dirender dinamis oleh JavaScript -->
+              </div>
+
+              <div class="mini-cal-legend">
+                <span class="legend-item"><i class="legend-dot dot-prio-high"></i> Mendesak</span>
+                <span class="legend-item"><i class="legend-dot dot-prio-normal"></i> Terjadwal</span>
+                <span class="legend-item"><i class="legend-dot dot-prio-done"></i> Tuntas</span>
+              </div>
+            </div>
+          </aside>
+        </div>
+
+        <!-- ================================================================
+             KALENDER VIEW: Hybrid Bento Calendar & Dynamic Day Inspector
+             ================================================================ -->
+        <section class="calendar-view" id="calendarViewSection" style="display: none;" aria-label="Tampilan Kalender">
+          <div class="calendar-split">
+            <!-- Panel Kiri: Grid Kalender Bulanan -->
+            <div class="cal-grid-panel">
+              <div class="cal-nav">
+                <div class="cal-nav-left">
+                  <h2 class="cal-month-title" id="calMonthTitle">November 2026</h2>
+                </div>
+                <div class="cal-nav-right">
+                  <button type="button" class="cal-nav-btn" id="calPrevMonth" title="Bulan Sebelumnya" aria-label="Bulan Sebelumnya">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="m15 18-6-6 6-6"></path>
+                    </svg>
+                  </button>
+                  <button type="button" class="cal-nav-btn cal-today-btn" id="calTodayBtn" title="Hari Ini">Hari Ini</button>
+                  <button type="button" class="cal-nav-btn" id="calNextMonth" title="Bulan Berikutnya" aria-label="Bulan Berikutnya">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="m9 18 6-6-6-6"></path>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Baris Header Hari -->
+              <div class="cal-weekdays">
+                <span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span><span>Min</span>
+              </div>
+
+              <!-- Grid Tanggal -->
+              <div class="cal-dates-grid" id="calDatesGrid">
+                <!-- Dirender oleh JavaScript -->
+              </div>
+            </div>
+
+            <!-- Panel Kanan: Day Inspector -->
+            <div class="cal-inspector-panel">
+              <div class="cal-inspector-header">
+                <div class="cal-inspector-icon">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"></path>
+                    <path d="M14 2v4a2 2 0 0 0 2 2h4"></path>
+                    <path d="M10 18v-4"></path>
+                    <path d="M14 18v-2"></path>
+                  </svg>
+                </div>
+                <div class="cal-inspector-title-wrap">
+                  <h3 class="cal-inspector-title" id="calInspectorTitle">Pilih Tanggal</h3>
+                  <span class="cal-inspector-subtitle" id="calInspectorSubtitle">Klik tanggal di kalender untuk melihat tugas</span>
+                </div>
+              </div>
+
+              <!-- Progres Bar Harian -->
+              <div class="cal-inspector-progress" id="calInspectorProgress" style="display: none;">
+                <div class="cal-progress-info">
+                  <span class="cal-progress-label" id="calProgressLabel">0/0 Selesai</span>
+                  <span class="cal-progress-percent" id="calProgressPercent">0%</span>
+                </div>
+                <div class="cal-progress-track">
+                  <div class="cal-progress-fill" id="calProgressFill" style="width: 0%;"></div>
+                </div>
+              </div>
+
+              <!-- Daftar Tugas di Tanggal Terpilih -->
+              <div class="cal-inspector-tasks" id="calInspectorTasks">
+                <div class="cal-inspector-empty" id="calInspectorEmpty">
+                  <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <path d="m9 12 2 2 4-4"></path>
+                  </svg>
+                  <p class="cal-empty-text">Tidak ada tenggat waktu di tanggal ini.</p>
+                  <p class="cal-empty-sub">Waktu luangmu aman! 😌</p>
+                </div>
+              </div>
+
+              <!-- Tombol Tambah Tugas di Tanggal Terpilih -->
+              <button type="button" class="cal-add-task-btn" id="calAddTaskBtn" style="display: none;">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 5v14"></path>
+                  <path d="M5 12h14"></path>
+                </svg>
+                <span>Tambah Tugas di Tanggal Ini</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+      <!-- Footer -->
+      <footer class="app-footer">
+        <p>Lokawork &bull; Ruang Kerja Manajemen Tugas Modern &copy; 2026</p>
+        <p class="footer-specs">Dirancang untuk alur kerja yang terstruktur dan produktif setiap hari</p>
+      </footer>
+    </div>
+  </main>
+</div>
+
+  <!-- Modal Tambah Tugas Baru (Pop Up) -->
+  <div id="addTaskModal" class="modal-backdrop" aria-hidden="true" role="dialog" aria-labelledby="addTaskModalTitle">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div class="modal-add-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"></path>
+          </svg>
+        </div>
+        <h3 id="addTaskModalTitle" class="modal-title">Tambah Tugas Baru</h3>
+      </div>
+      <form id="taskForm" novalidate>
+        <div class="modal-body">
+          <label for="taskInput" class="form-label">Nama Tugas: <span class="required-star">*</span></label>
+          <input type="text" id="taskInput" class="form-control"
+            placeholder="Apa yang ingin kamu kerjakan?..." autocomplete="off">
+
+          <label for="deadlineInput" class="form-label modal-label-gap">Tenggat Waktu (Deadline):</label>
+          <input type="date" id="deadlineInput" class="form-control form-date" aria-label="Tenggat Waktu Tugas">
+
+          <div class="modal-row-grid">
+            <div class="modal-col">
+              <label for="prioritySelect" class="form-label modal-label-gap">Tingkat Prioritas:</label>
+              <select id="prioritySelect" class="form-control form-select" title="Pilih Prioritas">
+                <option value="Sedang">Sedang (Normal)</option>
+                <option value="Tinggi">Tinggi (Mendesak)</option>
+                <option value="Rendah">Rendah (Santai)</option>
+              </select>
+            </div>
+            <div class="modal-col">
+              <label for="statusSelect" class="form-label modal-label-gap">Status Awal:</label>
+              <select id="statusSelect" class="form-control form-select" title="Pilih Status Awal">
+                <option value="To Do">Belum Selesai</option>
+                <option value="In Progress">Dalam Proses</option>
+                <option value="Done">Selesai</option>
+              </select>
+            </div>
+          </div>
+
+          <label for="taskNotesInput" class="form-label modal-label-gap">Catatan / Note (Opsional):</label>
+          <textarea id="taskNotesInput" class="form-control form-textarea" rows="3"
+            placeholder="Tulis detail, link, atau catatan progres tugas..." autocomplete="off"></textarea>
+
+          <div id="validationMessage" class="validation-message" role="alert" aria-live="polite"></div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="cancelAddTaskButton">Batal</button>
+          <button type="submit" id="submitTaskButton" class="btn btn-primary">Tambah Tugas</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Konfirmasi Hapus -->
+  <div id="deleteModal" class="modal-backdrop" aria-hidden="true" role="dialog" aria-labelledby="deleteModalTitle">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div class="modal-warning-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 6h18"></path>
+            <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path>
+            <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path>
+            <line x1="10" x2="10" y1="11" y2="17"></line>
+            <line x1="14" x2="14" y1="11" y2="17"></line>
+          </svg>
+        </div>
+        <h3 id="deleteModalTitle" class="modal-title">Konfirmasi Hapus</h3>
+      </div>
+      <div class="modal-body">
+        <p>Apakah kamu yakin ingin menghapus tugas ini? Tindakan ini tidak dapat dibatalkan.</p>
+        <p class="delete-target-preview" id="deleteTargetPreview"></p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" id="cancelDeleteButton">Batal</button>
+        <button type="button" class="btn btn-danger" id="confirmDeleteButton">Hapus Tugas</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Edit Judul Task & Deadline -->
+  <div id="editModal" class="modal-backdrop" aria-hidden="true" role="dialog" aria-labelledby="editModalTitle">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div class="modal-edit-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"></path>
+            <path d="m15 5 4 4"></path>
+          </svg>
+        </div>
+        <h3 id="editModalTitle" class="modal-title">Edit Tugas</h3>
+      </div>
+      <div class="modal-body">
+        <label for="editTaskInput" class="form-label">Nama Tugas:</label>
+        <input type="text" id="editTaskInput" class="form-control" placeholder="Ketik nama tugas baru..."
+          autocomplete="off">
+        <label for="editDeadlineInput" class="form-label modal-label-gap">Tenggat Waktu (Deadline):</label>
+        <input type="date" id="editDeadlineInput" class="form-control form-date" aria-label="Tenggat Waktu Tugas">
+        <label for="editPrioritySelect" class="form-label modal-label-gap">Tingkat Prioritas:</label>
+        <select id="editPrioritySelect" class="form-control form-select" title="Pilih Prioritas">
+          <option value="Tinggi">Tinggi (Mendesak)</option>
+          <option value="Sedang">Sedang (Normal)</option>
+          <option value="Rendah">Rendah (Santai)</option>
+        </select>
+        <label for="editTaskNotesInput" class="form-label modal-label-gap">Catatan / Note:</label>
+        <textarea id="editTaskNotesInput" class="form-control form-textarea" rows="3"
+          placeholder="Tulis detail, link, atau catatan progres tugas..." autocomplete="off"></textarea>
+        <div id="editValidationMessage" class="validation-message" role="alert" aria-live="polite"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" id="cancelEditButton">Batal</button>
+        <button type="button" class="btn btn-primary" id="saveEditButton">Simpan Perubahan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Edit Nama Profil -->
+  <div id="profileModal" class="modal-backdrop" aria-hidden="true" role="dialog" aria-labelledby="profileModalTitle">
+    <div class="modal-dialog modal-dialog-sm">
+      <div class="modal-header">
+        <div class="modal-edit-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path>
+            <circle cx="12" cy="7" r="4"></circle>
+          </svg>
+        </div>
+        <h3 id="profileModalTitle" class="modal-title">Ubah Nama Profil</h3>
+      </div>
+      <div class="modal-body">
+        <label for="profileNameInput" class="form-label">Nama Panggilan:</label>
+        <input type="text" id="profileNameInput" class="form-control" maxlength="24" placeholder="Masukkan namamu..." autocomplete="off">
+        <div id="profileValidationMessage" class="validation-message" role="alert" aria-live="polite"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" id="cancelProfileButton">Batal</button>
+        <button type="button" class="btn btn-primary" id="saveProfileButton">Simpan Nama</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Catatan Tugas (Quick Note & Sync) -->
+  <div id="noteModal" class="modal-backdrop" aria-hidden="true" role="dialog" aria-labelledby="noteModalTitle">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div class="modal-note-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M16 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8Z"></path>
+            <path d="M15 3v4a2 2 0 0 0 2 2h4"></path>
+            <path d="M8 13h8"></path>
+            <path d="M8 17h5"></path>
+          </svg>
+        </div>
+        <h3 id="noteModalTitle" class="modal-title">Catatan Tugas</h3>
+      </div>
+      <div class="modal-body">
+        <div class="note-task-header">
+          <p class="note-task-title" id="noteTaskTitlePreview"></p>
+          <span class="note-sync-hint" id="noteSyncHint">Setiap update langsung tersinkron ke akunmu</span>
+        </div>
+        <label for="noteModalInput" class="form-label modal-label-gap">Isi Catatan / Progres:</label>
+        <textarea id="noteModalInput" class="form-control form-textarea form-textarea-lg" rows="6"
+          placeholder="Tulis catatan, checklist, link, atau update terbaru di sini..." autocomplete="off"></textarea>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" id="cancelNoteButton">Tutup</button>
+        <button type="button" class="btn btn-primary" id="saveNoteButton">Simpan Catatan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Autentikasi Akun (Login & Daftar untuk Sync HP & Laptop) -->
+  <div id="authModal" class="modal-backdrop" aria-hidden="true" role="dialog" aria-labelledby="authModalTitle">
+    <div class="modal-dialog modal-dialog-sm">
+      <div class="modal-header">
+        <div class="modal-auth-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"></path>
+            <path d="m9 12 2 2 4-4"></path>
+          </svg>
+        </div>
+        <div class="auth-header-text">
+          <h3 id="authModalTitle" class="modal-title">Sinkronisasi Akun</h3>
+          <p class="auth-subtitle">Akses tugas &amp; catatan yang sama di HP dan laptop</p>
+        </div>
+      </div>
+
+      <form id="authForm" novalidate>
+        <div class="modal-body">
+          <button type="button" class="btn-google-auth" id="googleSignInButton">
+            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
+              <path fill="#34A853" d="M12 24c3.3 0 6.08-1.09 8.1-2.96l-3.88-3.05c-1.1.74-2.51 1.18-4.22 1.18-3.24 0-5.99-2.19-6.97-5.13H1.03v3.14C3.05 21.2 7.24 24 12 24Z"/>
+              <path fill="#FBBC05" d="M5.03 14.04A7.18 7.18 0 0 1 4.65 12c0-.71.13-1.4.38-2.04V6.82H1.03A11.98 11.98 0 0 0 0 12c0 1.93.46 3.76 1.03 5.18l4-3.14Z"/>
+              <path fill="#EA4335" d="M12 4.75c1.79 0 3.4.62 4.67 1.82l3.5-3.5C18.07 1.19 15.3 0 12 0 7.24 0 3.05 2.8 1.03 6.82l4 3.14c.98-2.94 3.73-5.21 6.97-5.21Z"/>
+            </svg>
+            <span>Lanjutkan dengan Google</span>
+          </button>
+
+          <div class="auth-divider"><span>atau dengan email</span></div>
+
+          <div class="auth-mode-tabs" role="tablist">
+            <button type="button" class="auth-mode-tab active" id="authTabLogin" data-auth-mode="login" role="tab" aria-selected="true">Masuk</button>
+            <button type="button" class="auth-mode-tab" id="authTabRegister" data-auth-mode="register" role="tab" aria-selected="false">Daftar Baru</button>
+          </div>
+
+          <div id="authNameGroup" style="display: none;">
+            <label for="authNameInput" class="form-label modal-label-gap">Nama Panggilan:</label>
+            <input type="text" id="authNameInput" class="form-control" maxlength="24" placeholder="Contoh: Juan" autocomplete="name">
+          </div>
+
+          <label for="authEmailInput" class="form-label modal-label-gap">Email:</label>
+          <input type="email" id="authEmailInput" class="form-control" placeholder="nama@email.com" autocomplete="email" required>
+
+          <label for="authPasswordInput" class="form-label modal-label-gap">Password:</label>
+          <div class="password-input-wrap">
+            <input type="password" id="authPasswordInput" class="form-control" placeholder="Minimal 6 karakter" autocomplete="current-password" required>
+            <button type="button" class="password-toggle-btn" id="toggleAuthPasswordBtn" aria-label="Tampilkan Password" title="Tampilkan / Sembunyikan Password">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"></path>
+                <circle cx="12" cy="12" r="3"></circle>
+              </svg>
+            </button>
+          </div>
+
+          <div id="authMessage" class="validation-message" role="alert" aria-live="polite"></div>
+        </div>
+        <div class="modal-footer auth-modal-footer">
+          <button type="submit" class="btn btn-primary btn-full" id="authSubmitButton">Masuk &amp; Sinkronkan</button>
+          <button type="button" class="btn-text-subtle" id="continueGuestButton">Lanjutkan dalam Mode Lokal saja</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Wadah Toast Notification -->
+  <div id="toastContainer" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Supabase JS Client via CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <!-- Modul Database (Data Layer) -->
+  <script src="db.js?v=11"></script>
+
+  <!-- Modul Antarmuka (Presentation Layer) -->
+  <script src="app.js?v=12"></script>
+</body>
+
+</html>

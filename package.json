@@ -1,0 +1,23 @@
+{
+  "name": "lokawork-todo-list",
+  "version": "1.0.0",
+  "description": "Aplikasi Manajemen Tugas Modern Lokawork",
+  "main": "app.js",
+  "scripts": {
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix"
+  },
+  "keywords": [
+    "todo-list",
+    "lokawork",
+    "task-manager",
+    "vanilla-js"
+  ],
+  "author": "Lokawork",
+  "license": "MIT",
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.14.0",
+    "globals": "^17.14.0"
+  }
+}
