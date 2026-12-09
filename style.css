@@ -491,6 +491,18 @@ input, button, select, textarea {
   color: var(--danger);
 }
 
+.sidebar-install-btn {
+  background: var(--surface-hover);
+  color: var(--text-main);
+  border-color: var(--border-color);
+}
+
+.sidebar-install-btn:hover {
+  background: var(--primary);
+  color: var(--primary-text);
+  border-color: var(--primary);
+}
+
 /* --- Main Canvas --- */
 .dashboard-main {
   flex: 1;
@@ -956,12 +968,18 @@ input, button, select, textarea {
   border: 1px solid var(--border-color);
 }
 
+.side-focus-actions {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
 .btn-side-focus-done {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
-  width: 100%;
+  flex: 1;
   padding: 8px 12px;
   background: var(--surface);
   color: var(--text-main);
@@ -977,6 +995,124 @@ input, button, select, textarea {
   background: var(--primary);
   color: var(--primary-text);
   border-color: var(--primary);
+}
+
+.btn-side-focus-timer {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 11px;
+  background: var(--surface);
+  color: var(--text-main);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--transition);
+  white-space: nowrap;
+}
+
+.btn-side-focus-timer:hover {
+  background: var(--progress-bg);
+  border-color: var(--progress-border);
+  color: var(--progress-color);
+}
+
+.btn-side-focus-timer.is-running {
+  background: var(--progress-bg);
+  border-color: var(--progress-border);
+  color: var(--progress-color);
+}
+
+.btn-side-focus-reset {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  background: var(--surface);
+  color: var(--text-muted);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: var(--transition);
+  flex-shrink: 0;
+}
+
+.btn-side-focus-reset:hover {
+  background: var(--surface-hover);
+  color: var(--text-main);
+}
+
+.side-focus-timer-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 9px 11px;
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  border: 1px solid var(--border-color);
+}
+
+.side-focus-timer-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.side-focus-timer-modes {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.focus-mode-chip {
+  padding: 2px 7px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--border-subtle);
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 10.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.focus-mode-chip:hover {
+  color: var(--text-main);
+}
+
+.focus-mode-chip.active {
+  background: var(--progress-bg);
+  border-color: var(--progress-border);
+  color: var(--progress-color);
+}
+
+.side-focus-timer-clock {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-main);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.03em;
+}
+
+.side-focus-timer-track {
+  width: 100%;
+  height: 4px;
+  border-radius: var(--radius-full);
+  background: var(--bg-page);
+  overflow: hidden;
+}
+
+.side-focus-timer-fill {
+  height: 100%;
+  background: var(--progress-color);
+  border-radius: var(--radius-full);
+  transition: width 0.35s ease;
 }
 
 .side-focus-empty {

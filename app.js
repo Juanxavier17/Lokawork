@@ -14,6 +14,15 @@ let draggedTaskId = null;
 let currentUser = null;
 let authMode = 'login';
 
+// State Timer Fokus (Pomodoro) & PWA Install
+const FOCUS_DURATION_SECONDS = 25 * 60;
+const BREAK_DURATION_SECONDS = 5 * 60;
+let focusTimerMode = 'focus';
+let focusTimerRemaining = FOCUS_DURATION_SECONDS;
+let focusTimerRunning = false;
+let focusTimerInterval = null;
+let deferredPwaPrompt = null;
+
 // State kalender
 let calDisplayYear = new Date().getFullYear();
 let calDisplayMonth = new Date().getMonth();
@@ -112,6 +121,7 @@ const authMessage = document.getElementById('authMessage');
 const authSubmitButton = document.getElementById('authSubmitButton');
 const googleSignInButton = document.getElementById('googleSignInButton');
 const continueGuestButton = document.getElementById('continueGuestButton');
+const installPwaBtn = document.getElementById('installPwaBtn');
 const sidebarLoginBtn = document.getElementById('sidebarLoginBtn');
 const sidebarLogoutBtn = document.getElementById('sidebarLogoutBtn');
 const sidebarUserMeta = document.getElementById('sidebarUserMeta');
@@ -125,6 +135,10 @@ const syncStatusText = document.getElementById('syncStatusText');
 function applyTheme(theme) {
   document.documentElement.setAttribute('data-theme', theme);
   const isDark = theme === 'dark';
+  const themeColorMeta = document.querySelector('meta[name="theme-color"]');
+  if (themeColorMeta) {
+    themeColorMeta.setAttribute('content', isDark ? '#09090b' : '#f4f4f5');
+  }
   if (themeToggleButton) {
     themeToggleButton.setAttribute('aria-label', isDark ? 'Beralih ke Tema Terang' : 'Beralih ke Tema Gelap');
     themeToggleButton.setAttribute('title', isDark ? 'Beralih ke Tema Terang' : 'Beralih ke Tema Gelap');
@@ -2095,6 +2109,127 @@ function renderDayInspector(dateString) {
   if (addBtn) addBtn.style.display = 'flex';
 }
 
+function getFocusTotalSeconds(mode = focusTimerMode) {
+  return mode === 'break' ? BREAK_DURATION_SECONDS : FOCUS_DURATION_SECONDS;
+}
+
+function formatTimerClock(totalSeconds) {
+  const safe = Math.max(0, Math.floor(totalSeconds));
+  const mins = Math.floor(safe / 60);
+  const secs = safe % 60;
+  return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+}
+
+function playFocusChime() {
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    const ctx = new AudioCtx();
+    const notes = [523.25, 659.25, 783.99];
+    notes.forEach((freq, idx) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      const startTime = ctx.currentTime + idx * 0.14;
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, startTime);
+      gain.gain.setValueAtTime(0.001, startTime);
+      gain.gain.exponentialRampToValueAtTime(0.14, startTime + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.001, startTime + 0.35);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(startTime);
+      osc.stop(startTime + 0.38);
+    });
+  } catch {
+    // Abaikan jika browser memblokir AudioContext
+  }
+}
+
+function updateDocumentTitle() {
+  if (focusTimerRunning) {
+    const label = focusTimerMode === 'break' ? 'Istirahat' : 'Fokus';
+    document.title = `${formatTimerClock(focusTimerRemaining)} (${label}) • Lokawork`;
+  } else {
+    document.title = 'Lokawork - Personal Task Manager';
+  }
+}
+
+function stopFocusTimerInterval() {
+  if (focusTimerInterval) {
+    clearInterval(focusTimerInterval);
+    focusTimerInterval = null;
+  }
+  focusTimerRunning = false;
+  updateDocumentTitle();
+}
+
+function updateFocusTimerDom() {
+  const clockEl = document.getElementById('focusTimerClock');
+  const fillEl = document.getElementById('focusTimerProgressFill');
+  const toggleBtn = document.getElementById('focusTimerToggleBtn');
+
+  if (clockEl) clockEl.textContent = formatTimerClock(focusTimerRemaining);
+  if (fillEl) {
+    const total = getFocusTotalSeconds();
+    const elapsedPct = Math.min(100, Math.max(0, Math.round(((total - focusTimerRemaining) / total) * 100)));
+    fillEl.style.width = `${elapsedPct}%`;
+  }
+  if (toggleBtn) {
+    toggleBtn.classList.toggle('is-running', focusTimerRunning);
+    const labelEl = toggleBtn.querySelector('.focus-timer-btn-label');
+    if (labelEl) {
+      if (focusTimerRunning) labelEl.textContent = 'Jeda';
+      else if (focusTimerRemaining < getFocusTotalSeconds()) labelEl.textContent = 'Lanjut';
+      else labelEl.textContent = focusTimerMode === 'break' ? 'Istirahat 5m' : 'Fokus 25m';
+    }
+  }
+  updateDocumentTitle();
+}
+
+function handleFocusTimerComplete() {
+  stopFocusTimerInterval();
+  playFocusChime();
+
+  if (focusTimerMode === 'focus') {
+    showToast('Sesi fokus 25 menit selesai! Waktunya istirahat 5 menit', 'success');
+    focusTimerMode = 'break';
+    focusTimerRemaining = BREAK_DURATION_SECONDS;
+  } else {
+    showToast('Waktu istirahat selesai! Siap lanjut fokus lagi', 'info');
+    focusTimerMode = 'focus';
+    focusTimerRemaining = FOCUS_DURATION_SECONDS;
+  }
+  renderSideFocus();
+}
+
+function toggleFocusTimer() {
+  if (focusTimerRunning) {
+    stopFocusTimerInterval();
+    updateFocusTimerDom();
+    return;
+  }
+
+  focusTimerRunning = true;
+  renderSideFocus();
+  updateDocumentTitle();
+
+  focusTimerInterval = setInterval(() => {
+    focusTimerRemaining -= 1;
+    if (focusTimerRemaining <= 0) {
+      handleFocusTimerComplete();
+      return;
+    }
+    updateFocusTimerDom();
+  }, 1000);
+}
+
+function resetFocusTimer(nextMode = focusTimerMode) {
+  stopFocusTimerInterval();
+  focusTimerMode = nextMode === 'break' ? 'break' : 'focus';
+  focusTimerRemaining = getFocusTotalSeconds(focusTimerMode);
+  renderSideFocus();
+}
+
 function renderSideFocus() {
   const focusPill = document.getElementById('focusPriorityPill');
   const focusContent = document.getElementById('sideFocusContent');
@@ -2181,6 +2316,14 @@ function renderSideFocus() {
   meta.appendChild(deadlineSpan);
   meta.appendChild(statusTag);
 
+  const isTimerExpanded =
+    focusTimerRunning ||
+    focusTimerMode === 'break' ||
+    focusTimerRemaining < getFocusTotalSeconds();
+
+  const actionsRow = document.createElement('div');
+  actionsRow.className = 'side-focus-actions';
+
   const doneBtn = document.createElement('button');
   doneBtn.type = 'button';
   doneBtn.className = 'btn-side-focus-done';
@@ -2195,9 +2338,74 @@ function renderSideFocus() {
     await handleStatusChange(focusTask.id, 'Done');
   });
 
+  const timerToggleBtn = document.createElement('button');
+  timerToggleBtn.type = 'button';
+  timerToggleBtn.id = 'focusTimerToggleBtn';
+  timerToggleBtn.className = `btn-side-focus-timer${focusTimerRunning ? ' is-running' : ''}`;
+  let timerBtnText = focusTimerMode === 'break' ? 'Istirahat 5m' : 'Fokus 25m';
+  if (focusTimerRunning) timerBtnText = 'Jeda';
+  else if (focusTimerRemaining < getFocusTotalSeconds()) timerBtnText = 'Lanjut';
+
+  timerToggleBtn.innerHTML = `
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="10"></circle>
+      <polyline points="12 6 12 12 16 14"></polyline>
+    </svg>
+    <span class="focus-timer-btn-label">${timerBtnText}</span>
+  `;
+  timerToggleBtn.addEventListener('click', toggleFocusTimer);
+
+  actionsRow.appendChild(doneBtn);
+  actionsRow.appendChild(timerToggleBtn);
+
+  if (isTimerExpanded) {
+    const resetBtn = document.createElement('button');
+    resetBtn.type = 'button';
+    resetBtn.className = 'btn-side-focus-reset';
+    resetBtn.title = 'Reset Timer';
+    resetBtn.setAttribute('aria-label', 'Reset Timer');
+    resetBtn.innerHTML = `
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+        <path d="M3 3v5h5"></path>
+      </svg>
+    `;
+    resetBtn.addEventListener('click', () => resetFocusTimer(focusTimerMode));
+    actionsRow.appendChild(resetBtn);
+  }
+
   card.appendChild(header);
   card.appendChild(meta);
-  card.appendChild(doneBtn);
+
+  if (isTimerExpanded) {
+    const timerPanel = document.createElement('div');
+    timerPanel.className = 'side-focus-timer-panel';
+    const totalSec = getFocusTotalSeconds();
+    const pct = Math.min(100, Math.max(0, Math.round(((totalSec - focusTimerRemaining) / totalSec) * 100)));
+
+    timerPanel.innerHTML = `
+      <div class="side-focus-timer-row">
+        <div class="side-focus-timer-modes">
+          <button type="button" class="focus-mode-chip ${focusTimerMode === 'focus' ? 'active' : ''}" data-timer-mode="focus">Fokus 25m</button>
+          <button type="button" class="focus-mode-chip ${focusTimerMode === 'break' ? 'active' : ''}" data-timer-mode="break">Istirahat 5m</button>
+        </div>
+        <span class="side-focus-timer-clock" id="focusTimerClock">${formatTimerClock(focusTimerRemaining)}</span>
+      </div>
+      <div class="side-focus-timer-track">
+        <div class="side-focus-timer-fill" id="focusTimerProgressFill" style="width: ${pct}%;"></div>
+      </div>
+    `;
+
+    timerPanel.querySelectorAll('[data-timer-mode]').forEach((modeBtn) => {
+      modeBtn.addEventListener('click', () => {
+        resetFocusTimer(modeBtn.getAttribute('data-timer-mode'));
+      });
+    });
+
+    card.appendChild(timerPanel);
+  }
+
+  card.appendChild(actionsRow);
 
   focusContent.innerHTML = '';
   focusContent.appendChild(card);
@@ -2651,8 +2859,41 @@ function setupEventListeners() {
   }
 }
 
+function initPwa() {
+  if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {
+      // Abaikan jika browser membatasi service worker
+    });
+  }
+
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPwaPrompt = e;
+    if (installPwaBtn) installPwaBtn.style.display = 'inline-flex';
+  });
+
+  if (installPwaBtn) {
+    installPwaBtn.addEventListener('click', async () => {
+      if (!deferredPwaPrompt) return;
+      deferredPwaPrompt.prompt();
+      const choice = await deferredPwaPrompt.userChoice;
+      deferredPwaPrompt = null;
+      if (choice?.outcome === 'accepted') {
+        installPwaBtn.style.display = 'none';
+      }
+    });
+  }
+
+  window.addEventListener('appinstalled', () => {
+    deferredPwaPrompt = null;
+    if (installPwaBtn) installPwaBtn.style.display = 'none';
+    showToast('Lokawork terpasang sebagai aplikasi!', 'success');
+  });
+}
+
 async function initApp() {
   initTheme();
+  initPwa();
   initUserProfile();
   renderRealtimeClock();
   renderDynamicGreeting();

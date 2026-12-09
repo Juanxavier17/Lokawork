@@ -26,5 +26,13 @@ export default [
       'no-unused-vars': ['warn', { 'argsIgnorePattern': '^_' }],
       'no-multiple-empty-lines': ['error', { 'max': 1, 'maxEOF': 0 }]
     }
+  },
+  {
+    files: ['sw.js'],
+    languageOptions: {
+      globals: {
+        ...globals.serviceworker
+      }
+    }
   }
 ];
