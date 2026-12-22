@@ -490,6 +490,16 @@ function getDeadlineStatus(deadlineString, taskStatus) {
 // 3. STATISTIK
 // ==========================================================================
 
+function calculateProgressPercentage(tasks) {
+  if (!Array.isArray(tasks) || tasks.length === 0) return 0;
+  let score = 0;
+  tasks.forEach((task) => {
+    if (task.status === 'Done') score += 1;
+    else if (task.status === 'In Progress') score += 0.5;
+  });
+  return Math.round((score / tasks.length) * 100);
+}
+
 function renderStatistics() {
   const activeTasks = taskList.filter((t) => !t.isArchived);
   const archivedTasks = taskList.filter((t) => Boolean(t.isArchived));
@@ -505,7 +515,7 @@ function renderStatistics() {
     else if (task.status === 'Done') doneCount += 1;
   });
 
-  const percentage = total > 0 ? Math.round((doneCount / total) * 100) : 0;
+  const percentage = calculateProgressPercentage(activeTasks);
 
   if (totalTasksCount) totalTasksCount.textContent = total;
   if (todoTasksCount) todoTasksCount.textContent = todoCount;
@@ -2054,7 +2064,7 @@ function renderDayInspector(dateString) {
 
     if (progressWrap) {
       progressWrap.style.display = 'block';
-      const pct = Math.round((doneCount / total) * 100);
+      const pct = calculateProgressPercentage(tasks);
       if (progressLabel) progressLabel.textContent = `${doneCount}/${total} Selesai`;
       if (progressPercent) progressPercent.textContent = `${pct}%`;
       if (progressFill) progressFill.style.width = `${pct}%`;
